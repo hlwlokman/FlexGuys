@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flexguys — Hotel Staffing on Demand</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f0e8;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --charcoal: #1c1c1c;
+    --mid: #3a3a3a;
+    --muted: #8a8478;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.4s ease, width 0.3s, height 0.3s, opacity 0.3s;
+    transform: translate(-50%, -50%);
+    opacity: 0.5;
+  }
+  a:hover ~ .cursor-ring,
+  button:hover ~ .cursor-ring { width: 60px; height: 60px; opacity: 1; }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 28px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    mix-blend-mode: normal;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.95) 0%, transparent 100%);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .logo span { color: var(--gold); }
+
+  .nav-links {
+    display: flex; gap: 40px; list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  .nav-cta {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 12px 28px;
+    cursor: none;
+    transition: background 0.3s, color 0.3s;
+    text-decoration: none;
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--black); }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 120px 60px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border-top: 1px solid var(--gold);
+    padding-top: 10px;
+    margin-bottom: 36px;
+    width: fit-content;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 5.5vw, 6.5rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 36px;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+    display: block;
+  }
+
+  .hero-sub {
+    font-size: 1rem;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 400px;
+    margin-bottom: 52px;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--black);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 18px 44px;
+    text-decoration: none;
+    cursor: none;
+    transition: background 0.3s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+  .btn-ghost {
+    color: var(--muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: none;
+    transition: color 0.3s;
+  }
+  .btn-ghost:hover { color: var(--white); }
+  .btn-ghost::after {
+    content: '→';
+    transition: transform 0.3s;
+  }
+  .btn-ghost:hover::after { transform: translateX(4px); }
+
+  .hero-right {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-img-container {
+    position: absolute;
+    inset: 0;
+    background: var(--charcoal);
+  }
+
+  .hero-img-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.08) 0%, transparent 60%);
+    z-index: 1;
+  }
+
+  /* Grid overlay art */
+  .hero-img-container::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 2;
+  }
+
+  .hotel-illustration {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+  }
+
+  .hotel-staff-visual {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.55;
+    filter: grayscale(20%) contrast(1.1);
+  }
+
+  /* Large number watermark */
+  .hero-number {
+    position: absolute;
+    right: -20px;
+    bottom: 60px;
+    font-family: 'Playfair Display', serif;
+    font-size: 18vw;
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(201,168,76,0.12);
+    line-height: 1;
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hero-stats {
+    position: absolute;
+    right: 60px;
+    bottom: 80px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .stat {
+    text-align: right;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Divider line */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 0 60px;
+    margin: 0;
+  }
+  .divider-line { flex: 1; height: 1px; background: rgba(201,168,76,0.15); }
+  .divider-text {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* How it works */
+  .section {
+    padding: 120px 60px;
+  }
+
+  .section-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 3.5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.1;
+    max-width: 600px;
+    margin-bottom: 80px;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  /* Steps */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: rgba(201,168,76,0.1);
+  }
+
+  .step {
+    background: var(--black);
+    padding: 60px 48px;
+    position: relative;
+    transition: background 0.4s;
+  }
+  .step:hover { background: var(--charcoal); }
+
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(201,168,76,0.3);
+    line-height: 1;
+    margin-bottom: 32px;
+    transition: -webkit-text-stroke-color 0.4s;
+  }
+  .step:hover .step-num { -webkit-text-stroke-color: var(--gold); }
+
+  .step-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .step-body {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  /* Services */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    background: rgba(201,168,76,0.1);
+  }
+
+  .service-card {
+    background: var(--charcoal);
+    padding: 56px 52px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .service-card:hover { background: #222; }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 0;
+    background: var(--gold);
+    transition: height 0.5s ease;
+  }
+  .service-card:hover::before { height: 100%; }
+
+  .service-icon {
+    font-size: 2.2rem;
+    margin-bottom: 28px;
+    display: block;
+  }
+
+  .service-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .service-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 32px;
+  }
+
+  .service-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 6px 14px;
+  }
+
+  /* Why us */
+  .why-section {
+    padding: 120px 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 120px;
+    align-items: center;
+  }
+
+  .why-visual {
+    position: relative;
+    height: 500px;
+  }
+
+  .why-box-main {
+    position: absolute;
+    top: 0; left: 0;
+    right: 80px; bottom: 80px;
+    background: var(--charcoal);
+    border: 1px solid rgba(201,168,76,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .why-box-accent {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 200px; height: 200px;
+    background: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .accent-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--black);
+    line-height: 1;
+  }
+  .accent-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--black);
+    margin-top: 4px;
+  }
+
+  .inner-quote {
+    padding: 40px;
+    text-align: center;
+  }
+  .inner-quote p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-style: italic;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .inner-quote cite {
+    display: block;
+    margin-top: 20px;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  .why-points { display: flex; flex-direction: column; gap: 36px; }
+
+  .why-point {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+    padding-bottom: 36px;
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+  }
+  .why-point:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .point-icon {
+    width: 48px; height: 48px;
+    border: 1px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    color: var(--gold);
+  }
+
+  .point-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .point-body {
+    font-size: 0.87rem;
+    color: var(--muted);
+    line-height: 1.75;
+  }
+
+  /* Testimonials */
+  .testimonials {
+    padding: 120px 60px;
+    background: var(--charcoal);
+  }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: rgba(201,168,76,0.08);
+    margin-top: 80px;
+  }
+
+  .testimonial {
+    background: var(--charcoal);
+    padding: 52px 44px;
+    transition: background 0.3s;
+  }
+  .testimonial:hover { background: #252525; }
+
+  .testimonial-stars {
+    color: var(--gold);
+    font-size: 0.9rem;
+    letter-spacing: 4px;
+    margin-bottom: 28px;
+  }
+
+  .testimonial-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    line-height: 1.7;
+    margin-bottom: 36px;
+    color: rgba(245,240,232,0.85);
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .author-avatar {
+    width: 44px; height: 44px;
+    background: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--black);
+    flex-shrink: 0;
+  }
+
+  .author-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+
+  .author-hotel {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* CTA section */
+  .cta-section {
+    padding: 140px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: 'FLEX';
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-size: 30vw;
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(201,168,76,0.04);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .cta-section .section-tag { justify-content: center; display: flex; }
+
+  .cta-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+  .cta-title em { font-style: italic; color: var(--gold); }
+
+  .cta-sub {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-bottom: 60px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.7;
+  }
+
+  .cta-actions {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .btn-large {
+    padding: 22px 60px;
+    font-size: 0.9rem;
+  }
+
+  /* Contact form */
+  .contact-section {
+    padding: 120px 60px;
+    background: var(--charcoal);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: start;
+  }
+
+  .form-group {
+    margin-bottom: 28px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(201,168,76,0.25);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    padding: 14px 0;
+    outline: none;
+    transition: border-color 0.3s;
+    cursor: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--gold);
+  }
+  .form-select { cursor: none; }
+  option { background: var(--charcoal); color: var(--white); }
+  .form-textarea { resize: none; height: 100px; }
+
+  .form-submit {
+    width: 100%;
+    background: var(--gold);
+    color: var(--black);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: none;
+    padding: 20px;
+    cursor: none;
+    transition: background 0.3s;
+    margin-top: 12px;
+  }
+  .form-submit:hover { background: var(--gold-light); }
+
+  /* Footer */
+  footer {
+    padding: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid rgba(201,168,76,0.1);
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+  }
+  .footer-logo span { color: var(--gold); }
+
+  .footer-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+  .footer-links a {
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-legal {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-badge { animation: fadeUp 0.8s ease 0.1s both; }
+  .hero-title { animation: fadeUp 0.8s ease 0.3s both; }
+  .hero-sub { animation: fadeUp 0.8s ease 0.5s both; }
+  .hero-actions { animation: fadeUp 0.8s ease 0.7s both; }
+  .hero-stats { animation: fadeUp 0.8s ease 0.9s both; }
+
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .gold-shimmer {
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s linear infinite;
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 24px 24px; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .hero-left { padding: 120px 24px 80px; }
+    .section, .testimonials, .cta-section { padding: 80px 24px; }
+    .steps, .services-grid, .testimonials-grid { grid-template-columns: 1fr; }
+    .why-section, .contact-section { grid-template-columns: 1fr; padding: 80px 24px; gap: 60px; }
+    .why-visual { display: none; }
+    footer { flex-direction: column; gap: 28px; padding: 40px 24px; text-align: center; }
+    .footer-links { flex-wrap: wrap; justify-content: center; gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">Flex<span>guys</span></a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Get Staff Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <span class="hero-badge">Hotel Staffing · Netherlands · Since 2024</span>
+    <h1 class="hero-title">
+      Flexible Staff<br>
+      <em>When You Need</em><br>
+      Them Most
+    </h1>
+    <p class="hero-sub">Flexguys connects Dutch hotels with pre-screened, experienced hospitality professionals — available within hours, not weeks.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">Request Staff</a>
+      <a href="#how" class="btn-ghost">See how it works</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-container">
+      <div class="hotel-illustration">
+        <svg viewBox="0 0 600 700" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;opacity:0.35;">
+          <!-- Decorative hotel lobby illustration -->
+          <rect width="600" height="700" fill="none"/>
+          <!-- Floor -->
+          <rect x="0" y="560" width="600" height="140" fill="#1c1c1c"/>
+          <line x1="0" y1="560" x2="600" y2="560" stroke="#c9a84c" stroke-width="1" opacity="0.4"/>
+          <!-- Floor tiles -->
+          <line x1="100" y1="560" x2="100" y2="700" stroke="#c9a84c" stroke-width="0.3" opacity="0.2"/>
+          <line x1="200" y1="560" x2="200" y2="700" stroke="#c9a84c" stroke-width="0.3" opacity="0.2"/>
+          <line x1="300" y1="560" x2="300" y2="700" stroke="#c9a84c" stroke-width="0.3" opacity="0.2"/>
+          <line x1="400" y1="560" x2="400" y2="700" stroke="#c9a84c" stroke-width="0.3" opacity="0.2"/>
+          <line x1="500" y1="560" x2="500" y2="700" stroke="#c9a84c" stroke-width="0.3" opacity="0.2"/>
+          <!-- Reception desk -->
+          <rect x="80" y="460" width="440" height="100" rx="2" fill="#2a2a2a" stroke="#c9a84c" stroke-width="0.8" opacity="0.8"/>
+          <rect x="100" y="440" width="400" height="30" rx="1" fill="#333" stroke="#c9a84c" stroke-width="0.5" opacity="0.6"/>
+          <!-- Staff figure 1 - concierge -->
+          <g transform="translate(200, 270)" opacity="0.8">
+            <circle cx="0" cy="-60" r="28" fill="#2a2a2a" stroke="#c9a84c" stroke-width="1"/>
+            <rect x="-22" y="-30" width="44" height="80" rx="4" fill="#1a1a1a" stroke="#c9a84c" stroke-width="0.8"/>
+            <!-- Bow tie -->
+            <polygon points="-8,-10 0,-5 8,-10 0,-15" fill="#c9a84c" opacity="0.8"/>
+            <!-- Jacket lapels -->
+            <line x1="-22" y1="-30" x2="0" y2="-5" stroke="#c9a84c" stroke-width="0.8" opacity="0.5"/>
+            <line x1="22" y1="-30" x2="0" y2="-5" stroke="#c9a84c" stroke-width="0.8" opacity="0.5"/>
+          </g>
+          <!-- Staff figure 2 -->
+          <g transform="translate(400, 270)" opacity="0.7">
+            <circle cx="0" cy="-60" r="26" fill="#2a2a2a" stroke="#c9a84c" stroke-width="1"/>
+            <rect x="-20" y="-30" width="40" height="75" rx="4" fill="#222" stroke="#c9a84c" stroke-width="0.8"/>
+            <polygon points="-7,-12 0,-7 7,-12 0,-17" fill="#c9a84c" opacity="0.7"/>
+          </g>
+          <!-- Chandelier -->
+          <circle cx="300" cy="80" r="6" fill="#c9a84c" opacity="0.9"/>
+          <line x1="300" y1="0" x2="300" y2="80" stroke="#c9a84c" stroke-width="1" opacity="0.6"/>
+          <ellipse cx="300" cy="100" rx="80" ry="12" fill="none" stroke="#c9a84c" stroke-width="0.8" opacity="0.5"/>
+          <ellipse cx="300" cy="110" rx="55" ry="8" fill="none" stroke="#c9a84c" stroke-width="0.6" opacity="0.4"/>
+          <!-- Light drops -->
+          <circle cx="220" cy="100" r="3" fill="#c9a84c" opacity="0.7"/>
+          <circle cx="260" cy="108" r="2.5" fill="#c9a84c" opacity="0.6"/>
+          <circle cx="300" cy="112" r="3" fill="#c9a84c" opacity="0.7"/>
+          <circle cx="340" cy="108" r="2.5" fill="#c9a84c" opacity="0.6"/>
+          <circle cx="380" cy="100" r="3" fill="#c9a84c" opacity="0.7"/>
+          <!-- Background architecture lines -->
+          <line x1="0" y1="200" x2="600" y2="200" stroke="#c9a84c" stroke-width="0.3" opacity="0.15"/>
+          <line x1="60" y1="140" x2="60" y2="560" stroke="#c9a84c" stroke-width="0.3" opacity="0.15"/>
+          <line x1="540" y1="140" x2="540" y2="560" stroke="#c9a84c" stroke-width="0.3" opacity="0.15"/>
+        </svg>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">48h</div>
+        <div class="stat-label">Avg. Fill Time</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">200+</div>
+        <div class="stat-label">Verified Staff</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">NL</div>
+        <div class="stat-label">Nationwide</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-number">FG</div>
+</section>
+
+<div class="divider">
+  <div class="divider-line"></div>
+  <div class="divider-text">Trusted by hotels across the Netherlands</div>
+  <div class="divider-line"></div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <span class="section-tag reveal">How It Works</span>
+  <h2 class="section-title reveal">Three steps to <em>fully staffed</em></h2>
+  <div class="steps">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <div class="step-title">Tell Us What You Need</div>
+      <p class="step-body">Fill in the quick request form — role, shift, duration. Our team receives it instantly and starts matching.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">02</div>
+      <div class="step-title">We Match & Confirm</div>
+      <p class="step-body">We select the best-fit professional from our vetted pool and confirm with you within hours — often the same day.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">03</div>
+      <div class="step-title">They Show Up, You Shine</div>
+      <p class="step-body">Your Flexguys employee arrives briefed, professional, and ready. You only pay for hours worked — no hidden fees.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section" id="services" style="padding-top: 0;">
+  <span class="section-tag reveal">Our Services</span>
+  <h2 class="section-title reveal">Every role, <em>every shift</em></h2>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <span class="service-icon">🛎️</span>
+      <h3 class="service-name">Front Desk & Reception</h3>
+      <p class="service-desc">Polished, multilingual reception staff who represent your brand with confidence — check-in, check-out, guest relations.</p>
+      <div class="service-tags">
+        <span class="tag">Check-in</span>
+        <span class="tag">Guest Services</span>
+        <span class="tag">Night Audit</span>
+      </div>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">🍽️</span>
+      <h3 class="service-name">F&B & Restaurant</h3>
+      <p class="service-desc">Experienced waiters, bartenders, and breakfast staff ready for peak seasons, banquets, and everyday service.</p>
+      <div class="service-tags">
+        <span class="tag">Waitstaff</span>
+        <span class="tag">Bartenders</span>
+        <span class="tag">Breakfast</span>
+      </div>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">🧹</span>
+      <h3 class="service-name">Housekeeping</h3>
+      <p class="service-desc">Reliable housekeeping professionals who meet the highest standards of cleanliness and discretion.</p>
+      <div class="service-tags">
+        <span class="tag">Room Attendants</span>
+        <span class="tag">Laundry</span>
+        <span class="tag">Public Areas</span>
+      </div>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">🤝</span>
+      <h3 class="service-name">Events & Banqueting</h3>
+      <p class="service-desc">Scale up fast for conferences, weddings, and corporate events. We provide complete event staffing packages.</p>
+      <div class="service-tags">
+        <span class="tag">Banqueting</span>
+        <span class="tag">Conferences</span>
+        <span class="tag">Weddings</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY FLEXGUYS -->
+<section class="why-section" id="why">
+  <div class="why-visual">
+    <div class="why-box-main">
+      <div class="inner-quote">
+        <p>"Flexguys had three experienced front-desk staff at our hotel the next morning. Exactly what we needed."</p>
+        <cite>— Hotel Manager, Amsterdam</cite>
+      </div>
+    </div>
+    <div class="why-box-accent">
+      <div class="accent-num">98%</div>
+      <div class="accent-label">Satisfaction Rate</div>
+    </div>
+  </div>
+
+  <div>
+    <span class="section-tag reveal">Why Flexguys</span>
+    <h2 class="section-title reveal" style="margin-bottom: 52px;">The <em>smarter</em> way to staff your hotel</h2>
+    <div class="why-points">
+      <div class="why-point reveal">
+        <div class="point-icon">⚡</div>
+        <div>
+          <div class="point-title">Speed Without Compromise</div>
+          <p class="point-body">We understand that staffing gaps cost you revenue. Our rapid response process means you can have a qualified professional on-site within 24–48 hours.</p>
+        </div>
+      </div>
+      <div class="why-point reveal">
+        <div class="point-icon">✓</div>
+        <div>
+          <div class="point-title">Fully Vetted Professionals</div>
+          <p class="point-body">Every Flexguys employee is interviewed, reference-checked, and trained. No surprises — only reliable, service-minded hospitality staff.</p>
+        </div>
+      </div>
+      <div class="why-point reveal">
+        <div class="point-icon">€</div>
+        <div>
+          <div class="point-title">Transparent Pricing</div>
+          <p class="point-body">One clear invoice. No agency fees buried in small print. You know exactly what you pay — only for actual hours worked.</p>
+        </div>
+      </div>
+      <div class="why-point reveal">
+        <div class="point-icon">⚖️</div>
+        <div>
+          <div class="point-title">Fully Compliant BV</div>
+          <p class="point-body">Flexguys is a registered BV in the Netherlands. We handle all payroll, taxes, and employment obligations so you don't have to.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:20px;">
+    <div>
+      <span class="section-tag reveal">What Hotels Say</span>
+      <h2 class="section-title reveal" style="margin-bottom:0; max-width:none;">Trusted by properties <em>across the Netherlands</em></h2>
+    </div>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial reveal">
+      <div class="testimonial-stars">★★★★★</div>
+      <p class="testimonial-text">"We had an unexpected spike in bookings during King's Day. Flexguys delivered four housekeeping staff by 8am the next day. Absolutely saved us."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">MV</div>
+        <div>
+          <div class="author-name">Martijn van der Berg</div>
+          <div class="author-hotel">Operations Manager · Boutique Hotel, Amsterdam</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial reveal">
+      <div class="testimonial-stars">★★★★★</div>
+      <p class="testimonial-text">"The staff they sent were professional, courteous, and needed zero hand-holding. Felt like they'd worked with us for years."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">SH</div>
+        <div>
+          <div class="author-name">Sophie Hoekstra</div>
+          <div class="author-hotel">F&B Director · 4-star Hotel, Rotterdam</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial reveal">
+      <div class="testimonial-stars">★★★★★</div>
+      <p class="testimonial-text">"Finally an agency that understands hospitality. No generalist temp workers — these people know service. We use Flexguys every peak season."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">RK</div>
+        <div>
+          <div class="author-name">Remi Koopmans</div>
+          <div class="author-hotel">General Manager · Conference Hotel, Utrecht</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <span class="section-tag">Get Started</span>
+  <h2 class="cta-title">
+    Need staff<br><em>this week?</em>
+  </h2>
+  <p class="cta-sub">Don't let a gap in your roster affect your guests' experience. Flexguys is one message away.</p>
+  <div class="cta-actions">
+    <a href="#contact" class="btn-primary btn-large">Request Staff Now</a>
+    <a href="tel:+31000000000" class="btn-ghost">Call us directly</a>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div>
+    <span class="section-tag reveal">Get In Touch</span>
+    <h2 class="section-title reveal" style="margin-bottom: 28px;">Let's find you the <em>right person</em></h2>
+    <p style="color: var(--muted); font-size: 0.9rem; line-height: 1.8; margin-bottom: 52px;" class="reveal">
+      Fill in the form and we'll be in touch within a few hours. For urgent needs, call us directly.
+    </p>
+    <div class="reveal" style="display:flex; flex-direction:column; gap:20px;">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <div class="point-icon">📞</div>
+        <div>
+          <div style="font-size:0.72rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted);">Phone</div>
+          <div style="font-size:1rem; margin-top:4px;">+31 (0) 00 000 0000</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:16px;">
+        <div class="point-icon">✉️</div>
+        <div>
+          <div style="font-size:0.72rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted);">Email</div>
+          <div style="font-size:1rem; margin-top:4px;">info@flexguys.nl</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:16px;">
+        <div class="point-icon">📍</div>
+        <div>
+          <div style="font-size:0.72rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted);">Location</div>
+          <div style="font-size:1rem; margin-top:4px;">Netherlands (Nationwide)</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:16px;">
+        <div class="point-icon">🕐</div>
+        <div>
+          <div style="font-size:0.72rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted);">Available</div>
+          <div style="font-size:1rem; margin-top:4px;">Mon–Sun, 07:00–22:00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal">
+    <div class="form-group">
+      <label class="form-label">Hotel / Company Name</label>
+      <input type="text" class="form-input" placeholder="Grand Hotel Amsterdam">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Your Name</label>
+      <input type="text" class="form-input" placeholder="Jan de Vries">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input type="email" class="form-input" placeholder="jan@yourhotel.nl">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Role Needed</label>
+      <select class="form-select">
+        <option value="">Select a role...</option>
+        <option>Front Desk / Reception</option>
+        <option>Housekeeping</option>
+        <option>Waiter / Waitress</option>
+        <option>Bartender</option>
+        <option>Breakfast Staff</option>
+        <option>Banqueting / Events</option>
+        <option>Night Audit</option>
+        <option>Multiple Roles</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Message / Additional Info</label>
+      <textarea class="form-textarea" placeholder="Start date, number of staff, shift times..."></textarea>
+    </div>
+    <button class="form-submit">Send Request →</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Flex<span>guys</span> <span style="font-family:'DM Sans';font-size:0.7rem;color:var(--muted);font-weight:300;letter-spacing:0.1em;"> BV · Netherlands</span></div>
+  <ul class="footer-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="footer-legal">© 2024 Flexguys B.V. · KvK: 00000000 · All rights reserved</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Stagger sibling reveals
+  document.querySelectorAll('.steps, .services-grid, .testimonials-grid, .why-points').forEach(container => {
+    const children = container.querySelectorAll('.reveal');
+    children.forEach((child, i) => {
+      child.style.transitionDelay = (i * 0.12) + 's';
+    });
+  });
+
+  // Form submit
+  document.querySelector('.form-submit').addEventListener('click', function() {
+    this.textContent = '✓ Request Sent!';
+    this.style.background = '#2a6e3f';
+    this.style.color = '#f5f0e8';
+    setTimeout(() => {
+      this.textContent = 'Send Request →';
+      this.style.background = '';
+      this.style.color = '';
+    }, 3000);
+  });
+</script>
+
+</body>
+</html>
